@@ -388,6 +388,17 @@
       "title": "Parakeet Ultra"
     },
     {
+      "added": "2026-12-31",
+      "group": "models",
+      "groupTitle": "Models",
+      "id": "tinyasr",
+      "oses": [
+        "macos"
+      ],
+      "summary": "Offer Telegram's compact TinyASR models (Hindi and English packs) in the speech model list",
+      "title": "Telegram TinyASR"
+    },
+    {
       "added": "2026-11-01",
       "group": "shortcuts",
       "groupTitle": "Shortcuts",

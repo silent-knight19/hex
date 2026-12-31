@@ -69,6 +69,7 @@ pub(super) fn asr(model: crate::transcription::models::TranscriptionModelId) -> 
     use crate::transcription::models::{ModelRuntime, definition};
     match &definition(model).runtime {
         ModelRuntime::AppleSpeech => v3::config::Asr::Apple,
+        ModelRuntime::TinyAsr(_) => v3::config::Asr::Qwen3,
         ModelRuntime::Gguf(artifact) if artifact.architecture == "parakeet" => {
             v3::config::Asr::Parakeet
         }

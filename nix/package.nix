@@ -93,6 +93,10 @@ let
       rev = "e5570b1e4584eacfb075d245366dc22a940e0f6e";
       hash = "sha256-BSVlIvzY3bTPEZNY4VOZHfoWrwkWM644ls/diJ+9VCo=";
     };
+    "tinyasr-0.1.0" = {
+      rev = "c2e03f26442ab2e4b9e14c3919a85eede2f86d84";
+      hash = "sha256-ncOUDjXF8KAEr+8hBkEPMTKRN824hAaMWd47lEelP+c=";
+    };
   };
   # The vendor tree names every Git crate `<name>-<version>`, so the rune
   # package's directory follows its key in the table above.

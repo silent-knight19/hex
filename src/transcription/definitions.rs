@@ -105,11 +105,24 @@ pub enum VocabularyUse {
     None,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct TinyAsrSpec {
+    pub filename: &'static str,
+    pub bytes: u64,
+    pub gz_filename: &'static str,
+    pub gz_bytes: u64,
+    pub gz_sha256: &'static str,
+    pub repository: &'static str,
+    pub revision: &'static str,
+}
+
 #[derive(Clone)]
 pub enum ModelRuntime {
     /// A GGUF file: the catalog's pinned artifact, or an import's own.
     Gguf(Cow<'static, GgufArtifact>),
     AppleSpeech,
+    /// A local Telegram TinyASR `.tzf` model file.
+    TinyAsr(TinyAsrSpec),
 }
 
 impl From<transcribe_cpp::AllowedLanguages> for AutoLanguages {
@@ -180,6 +193,7 @@ impl ModelDefinition {
     pub(crate) fn available_where(&self, k_quants: bool, parakeet_ultra: bool) -> bool {
         match (&self.runtime, self.id) {
             (ModelRuntime::AppleSpeech, _) => false,
+            (ModelRuntime::TinyAsr(_), _) => cfg!(target_os = "macos") && crate::labs::tinyasr(),
             (ModelRuntime::Gguf(_), TranscriptionModelId::Custom(id)) => {
                 super::custom_models::usable(id)
                     && (!super::custom_models::uses_k_quants(id) || k_quants)
@@ -308,6 +322,7 @@ impl ModelDefinition {
     pub fn size_label(&self) -> String {
         match &self.runtime {
             ModelRuntime::AppleSpeech => "Managed".into(),
+            ModelRuntime::TinyAsr(spec) => format!("{} MB", spec.bytes / 1_000_000),
             ModelRuntime::Gguf(artifact) if artifact.bytes >= 1_000_000_000 => {
                 format!("{:.1} GB", artifact.bytes as f64 / 1_000_000_000.0)
             }
@@ -323,7 +338,7 @@ impl ModelDefinition {
             ModelRuntime::Gguf(artifact) => {
                 super::readiness::vocabulary_use_for_architecture(artifact.architecture)
             }
-            ModelRuntime::AppleSpeech => VocabularyUse::None,
+            ModelRuntime::AppleSpeech | ModelRuntime::TinyAsr(_) => VocabularyUse::None,
         }
     }
 
@@ -384,6 +399,7 @@ impl ModelDefinition {
     pub fn download_bytes(&self) -> Option<u64> {
         match &self.runtime {
             ModelRuntime::Gguf(artifact) => Some(artifact.bytes),
+            ModelRuntime::TinyAsr(spec) => Some(spec.gz_bytes),
             ModelRuntime::AppleSpeech => None,
         }
     }
@@ -724,6 +740,44 @@ pub const MODELS: &[ModelDefinition] = &[
         // though its pinned file leaves stt.capability.lang_detect off.
         accepts_language_hint: false,
         supports_language_detection: true,
+    },
+    ModelDefinition {
+        id: TranscriptionModelId::TinyAsrHiMrUr,
+        name: text("TinyASR Hindi / Marathi / Urdu"),
+        realtime: "~155x",
+        word_error_rate: None,
+        streams: false,
+        runtime: ModelRuntime::TinyAsr(TinyAsrSpec {
+            filename: "hi-mr-ur.tzf",
+            bytes: 42_916_681,
+            gz_filename: "hi-mr-ur.tzf.gz",
+            gz_bytes: 31_845_582,
+            gz_sha256: "e3e961db0dfb0fc7508b70015280a1e7aae97d5a458840ca08b7d475e59a94ed",
+            repository: "TelegramMessenger/TinyASR",
+            revision: "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239",
+        }),
+        languages: languages(&["hi", "mr", "ur"]),
+        accepts_language_hint: true,
+        supports_language_detection: false,
+    },
+    ModelDefinition {
+        id: TranscriptionModelId::TinyAsrEnRuUk,
+        name: text("TinyASR English / Russian / Ukrainian"),
+        realtime: "~155x",
+        word_error_rate: None,
+        streams: false,
+        runtime: ModelRuntime::TinyAsr(TinyAsrSpec {
+            filename: "en-ru-uk.tzf",
+            bytes: 38_257_705,
+            gz_filename: "en-ru-uk.tzf.gz",
+            gz_bytes: 33_400_935,
+            gz_sha256: "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53",
+            repository: "TelegramMessenger/TinyASR",
+            revision: "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239",
+        }),
+        languages: languages(&["en", "ru", "uk"]),
+        accepts_language_hint: true,
+        supports_language_detection: false,
     },
     ModelDefinition {
         id: TranscriptionModelId::AppleSpeech,

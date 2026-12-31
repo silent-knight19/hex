@@ -394,6 +394,13 @@ pub fn parakeet_ultra() -> bool {
     feature_on(Feature::ParakeetUltra)
 }
 
+/// Telegram TinyASR models join the catalog on macOS (read wherever a model
+/// is listed, chosen, or run).
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub fn tinyasr() -> bool {
+    feature_on(Feature::TinyAsr)
+}
+
 /// Labs › Dictation stats: History's summary of retained dictations, the
 /// daily rollup that outlives retention, and `hex history stats` (read as
 /// each entry is recorded, when the History pane reloads, and when the

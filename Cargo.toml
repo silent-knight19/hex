@@ -163,6 +163,7 @@ anyhow = "1.0.104"
 # The capture capsule's motion-lint trace.
 rune-motion = { git = "https://github.com/anomalyco/rune.git", rev = "e63ebe867d439027cacc81372c9931802c8ef512" }
 scrawl-capture = { path = "crates/capture", default-features = false }
+tinyasr = { git = "https://github.com/dkaraush/tinyasr.git", rev = "c2e03f26442ab2e4b9e14c3919a85eede2f86d84" }
 pollster = "1.0.1"
 # Screenshot PNGs and the screenshot editor's export.
 png = "0.18"

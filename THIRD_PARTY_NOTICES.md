@@ -8,6 +8,21 @@ weights, renaming and re-laying-out tensors, and stores them at reduced numeric
 precision (Q8_0, Q5_0, or F32 where noted); no model was retrained or fine-tuned
 by Hex. Hex downloads every model on demand and does not ship the weights.
 
+## TinyASR
+
+TinyASR speech recognition library and INT4 Zipformer/Zapformer models by
+Telegram / dkaraush, Apache-2.0. Hex links `tinyasr` from
+https://github.com/dkaraush/tinyasr (revision
+`c2e03f26442ab2e4b9e14c3919a85eede2f86d84`) and does not ship model weights.
+Model files (`hi-mr-ur.tzf.gz`, `en-ru-uk.tzf.gz`, `silero_vad.onnx.gz`,
+`tinypar.tpar.gz`) are downloaded on demand while Labs › Telegram TinyASR is
+enabled from
+https://huggingface.co/TelegramMessenger/TinyASR/tree/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239.
+
+License: https://www.apache.org/licenses/LICENSE-2.0
+
+Upstream: https://github.com/dkaraush/tinyasr
+
 ## PP-OCRv6
 
 PP-OCRv6 small text detection and recognition ONNX models and character

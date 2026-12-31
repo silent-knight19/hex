@@ -584,6 +584,7 @@ pub(super) const TRANSLATIONS: &[(&str, &str)] = &[
     ("{} languages", "{} lingue"),
     ("Unknown", "Sconosciuto"),
     ("Parakeet Ultra", "Parakeet Ultra"),
+    ("Telegram TinyASR", "Telegram TinyASR"),
     ("On while it is the dictation model. Choose another model to turn it off.", "Attivo finché è il modello di dettatura. Scegli un altro modello per disattivarlo."),
     ("Special keys alone", "Solo tasti speciali"),
     ("Dictation stats", "Statistiche di dettatura"),

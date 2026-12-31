@@ -95,6 +95,8 @@ mod screenshots;
 mod shortcut_pause;
 #[cfg(target_os = "macos")]
 mod suppression;
+#[cfg(target_os = "macos")]
+mod tiny_asr;
 mod transcription;
 mod translate;
 mod updater;

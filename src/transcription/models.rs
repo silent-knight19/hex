@@ -52,6 +52,8 @@ pub enum TranscriptionModelId {
     NbWhisperMedium,
     KbWhisperMedium,
     GraniteSpeech5,
+    TinyAsrHiMrUr,
+    TinyAsrEnRuUk,
     AppleSpeech,
     Custom(CustomModelId),
 }
@@ -94,6 +96,8 @@ impl TranscriptionModelId {
             Self::NbWhisperMedium => "nb_whisper_medium",
             Self::KbWhisperMedium => "kb_whisper_medium",
             Self::GraniteSpeech5 => "granite_speech_5",
+            Self::TinyAsrHiMrUr => "tinyasr_hi_mr_ur",
+            Self::TinyAsrEnRuUk => "tinyasr_en_ru_uk",
             Self::AppleSpeech => "apple_speech",
             Self::Custom(id) => id.as_str(),
         }
@@ -107,7 +111,10 @@ impl TranscriptionModelId {
     /// saved choice of one stays saved while it can't run, and the listener
     /// runs a fallback (`custom_models::runnable`).
     pub const fn is_labs_gated(self) -> bool {
-        matches!(self, Self::Custom(_) | Self::ParakeetUltra)
+        matches!(
+            self,
+            Self::Custom(_) | Self::ParakeetUltra | Self::TinyAsrHiMrUr | Self::TinyAsrEnRuUk
+        )
     }
 }
 
@@ -138,6 +145,8 @@ impl FromStr for TranscriptionModelId {
             "nb_whisper_medium" => Ok(Self::NbWhisperMedium),
             "kb_whisper_medium" => Ok(Self::KbWhisperMedium),
             "granite_speech_5" => Ok(Self::GraniteSpeech5),
+            "tinyasr_hi_mr_ur" => Ok(Self::TinyAsrHiMrUr),
+            "tinyasr_en_ru_uk" => Ok(Self::TinyAsrEnRuUk),
             "apple_speech" => Ok(Self::AppleSpeech),
             _ => CustomModelId::parse(value)
                 .map(Self::Custom)
@@ -518,6 +527,10 @@ pub fn is_installed(model: &ModelDefinition, language: &str) -> bool {
         ModelRuntime::AppleSpeech => crate::apple_speech::AppleSpeech::is_ready(language),
         #[cfg(not(target_os = "macos"))]
         ModelRuntime::AppleSpeech => false,
+        #[cfg(target_os = "macos")]
+        ModelRuntime::TinyAsr(spec) => crate::tiny_asr::is_installed(spec.filename),
+        #[cfg(not(target_os = "macos"))]
+        ModelRuntime::TinyAsr(_) => false,
     }
 }
 
@@ -747,8 +760,19 @@ pub fn download_with_stage_progress(
     downloaded_bytes: &AtomicU64,
     stage: &AtomicU8,
 ) -> Result<PathBuf> {
-    let ModelRuntime::Gguf(artifact) = &model.runtime else {
-        bail!("{} is installed and managed by macOS", model.name);
+    let artifact = match &model.runtime {
+        ModelRuntime::Gguf(artifact) => artifact,
+        #[cfg(target_os = "macos")]
+        ModelRuntime::TinyAsr(spec) => {
+            return crate::tiny_asr::ensure_downloaded(spec, canceled, downloaded_bytes, stage);
+        }
+        #[cfg(not(target_os = "macos"))]
+        ModelRuntime::TinyAsr(_) => {
+            bail!("{} is only supported on macOS", model.name);
+        }
+        ModelRuntime::AppleSpeech => {
+            bail!("{} is installed and managed by macOS", model.name);
+        }
     };
     // An import has nothing to download: Hex checks its own copy. A catalog
     // model another app already downloaded is checked and used where it is.
@@ -1442,7 +1466,7 @@ mod tests {
             .iter()
             .filter_map(|model| match &model.runtime {
                 ModelRuntime::Gguf(artifact) => Some(artifact.as_ref()),
-                ModelRuntime::AppleSpeech => None,
+                ModelRuntime::AppleSpeech | ModelRuntime::TinyAsr(_) => None,
             })
             .chain([&SPEECH_DETECTOR_ARTIFACT]);
         for artifact in artifacts {
@@ -1481,7 +1505,7 @@ mod tests {
             .iter()
             .filter_map(|model| match &model.runtime {
                 ModelRuntime::Gguf(artifact) => Some(artifact.as_ref()),
-                ModelRuntime::AppleSpeech => None,
+                ModelRuntime::AppleSpeech | ModelRuntime::TinyAsr(_) => None,
             })
             .chain([&SPEECH_DETECTOR_ARTIFACT]);
         for artifact in artifacts {
@@ -1509,7 +1533,9 @@ mod tests {
             .filter(|model| model.streams)
             .map(|model| match &model.runtime {
                 ModelRuntime::Gguf(artifact) => artifact.variant.to_string(),
-                ModelRuntime::AppleSpeech => panic!("a streaming model has a GGUF artifact"),
+                ModelRuntime::AppleSpeech | ModelRuntime::TinyAsr(_) => {
+                    panic!("a streaming model has a GGUF artifact")
+                }
             })
             .collect::<Vec<_>>();
         assert_eq!(

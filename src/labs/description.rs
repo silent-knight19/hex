@@ -107,6 +107,9 @@ impl Feature {
             Self::ParakeetUltra => {
                 "Offer Parakeet Ultra, a tuned Parakeet v3 from Moondream, in the speech model list"
             }
+            Self::TinyAsr => {
+                "Offer Telegram's compact TinyASR models (Hindi and English packs) in the speech model list"
+            }
             Self::StandaloneSpecialKeys if cfg!(target_os = "windows") => {
                 "Use Insert, Home, End, Page Up, or Page Down as a shortcut by itself"
             }

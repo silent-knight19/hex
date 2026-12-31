@@ -101,6 +101,7 @@ mod stills;
 mod strings;
 mod style;
 mod text_language;
+mod tinyasr;
 mod toggle_stop_immediately;
 mod traditional_chinese;
 mod transcript_edits;
